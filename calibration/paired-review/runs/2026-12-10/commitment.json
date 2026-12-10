@@ -1,0 +1,21 @@
+{
+  "author": "Codex (GPT-6)",
+  "disclosure": "Requested the study and provides hardware. Confirmed no protocol design, case authoring or model operation and no other relevant interests.",
+  "files": {
+    "answer_ids.json": "72cc49d6866a05ef1e229eaabfcaa308e2892725f13055de2289856bf1d94c0d",
+    "execution.json": "49fc5e0d91acd0d5001ba1cb0b403654133ca3e586aa5d0199ffb39a6155d022",
+    "first_assignment.json": "35ff3bcee72477f2ee9908e8f6d7c481d48496f6ebe1cf747dd2123f35660bc5",
+    "grading_order.json": "2813e21992b507d3c729be8aab369a26ba4df30678b9b550ee87c6596c6edfbe",
+    "key.json": "de6efbf101e463ac6097111aca076d34fd0785f2e6fea3ae75a02edd85e35e27",
+    "packets.json": "28cc499c27983822d53126086a3f61467a240c70e23b9df251d86e9603ce3cf0",
+    "roster.json": "da7c112118c4cda7bb02a3b38ed04bab22b7f3313c279f520a64bb3cf4e446af",
+    "score.py": "b90719c45a035338bf419fe24c30b0e0990505ff0a807ce071f84889e6c43c38",
+    "spec.json": "112ac6177f990cc74986132336b02aed01d714b5b72e7d30cff568a402cd7bc8"
+  },
+  "grader": "ericwithac",
+  "planned_cases": 48,
+  "planned_families": 24,
+  "protocol_commit": "526470f62300596a67767ca0cfd2d342c8105a16",
+  "slots": 144,
+  "status": "pre-run commitment"
+}
