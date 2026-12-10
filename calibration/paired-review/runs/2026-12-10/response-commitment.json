@@ -1,0 +1,19 @@
+{
+  "input_commit": "6ef4ceb7953de38b842d12334cb2b6505f98f013",
+  "phase": "responses archived; human grade lock pending",
+  "planned_slots": 144,
+  "anonymous_grading_cards": 87,
+  "hash_algorithm": "SHA-256",
+  "files": {
+    "wire-lock.json": "c160709e84328aa81fa65498170e87422ae9c6f94f1dba077c7d009ac1fdd5fc",
+    "blind-cards.json": "c1e246dc95e62a9d5491be152038126bc751c4160d44a666d92ae6c849132451",
+    "original-grading-workbook.xlsx": "0a3b0c07cb61244023eecd8e8b1931c8d73a546cbbb01db3318f24ffc5de208d",
+    "grade-locations.json": "984ed18352149df5333e2c7b1c089ce469070ce0cd9cfca893345d4c8beebf45"
+  },
+  "provenance": {
+    "author": "codex-gpt-6",
+    "model_version": "GPT-6 (Codex)",
+    "date": "2026-12-10",
+    "limitation_origin": "unknown"
+  }
+}
