@@ -103,3 +103,52 @@ def test_formal_verification_rejects_blank_toolchain(repo):
 
     edit(repo, "results/RES-0001.yaml", mutate)
     assert "FORMAL" in codes(repo)
+
+
+@pytest.mark.parametrize(("assurance", "theorems", "axioms", "expected"), [
+    (True, None, None, {"SCHEMA"}),
+    (True, ["Example.t"], None, {"SCHEMA"}),
+    (True, None, [], {"SCHEMA"}),
+    (True, [], [], {"SCHEMA"}),
+    (True, ["Example.t"], [], set()),
+    (True, ["Example.t"], ["propext"], set()),
+    (False, None, None, set()),
+    (True, [" "], [], {"FORMAL"}),
+])
+def test_receipt_assurance(repo, assurance, theorems, axioms, expected):
+    add_result(repo)
+    fv = valid_fv()
+    fv["standard_axioms_only"] = assurance
+    for key, value in (("theorems", theorems), ("axioms", axioms)):
+        if value is None:
+            fv.pop(key)
+        else:
+            fv[key] = value
+    edit(repo, "results/RES-0001.yaml",
+         lambda d: d["reproduction"].update(formal_verification=fv))
+    assert codes(repo) == expected
+
+
+@pytest.mark.parametrize("field", ["commit_sha", "registry_id", "registry_url", "ci_run"])
+def test_receipt_rejects_trailing_newlines(repo, field):
+    add_result(repo)
+    fv = valid_fv()
+    fv["ci_run"] = "https://example.org/runs/42"
+    if field == "registry_id":
+        fv["registry_id"] = "LOCAL-123"
+        fv.pop("registry_url")
+    fv[field] += "\n"
+    edit(repo, "results/RES-0001.yaml",
+         lambda d: d["reproduction"].update(formal_verification=fv))
+    assert codes(repo) == {"SCHEMA"}
+
+
+def test_receipt_allows_ci_run_without_registration(repo):
+    add_result(repo)
+    fv = valid_fv()
+    fv.pop("registry_id")
+    fv.pop("registry_url")
+    fv["ci_run"] = "https://example.org/runs/42"
+    edit(repo, "results/RES-0001.yaml",
+         lambda d: d["reproduction"].update(formal_verification=fv))
+    assert codes(repo) == set()

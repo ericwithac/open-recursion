@@ -29,12 +29,19 @@ properties:
             sha256: {$ref: "#/$defs/sha256"}
       formal_verification:
         description: >
-          Optional machine-checkable formal proof receipt pinning the prover,
-          toolchain, repository commit, axiom footprint, and external registry
-          record (such as Palomar) for formally verified mathematical results.
+          Optional declaration of a proof's source, toolchain and dependencies.
+          A standard-axioms claim requires named theorems and an explicit list
+          of the axioms they use. An empty list declares no dependencies on
+          axioms. A list of permitted axioms alone cannot show which were used.
         type: object
         additionalProperties: false
         required: [prover, toolchain, repository, commit_sha, standard_axioms_only]
+        if:
+          required: [standard_axioms_only]
+          properties:
+            standard_axioms_only: {const: true}
+        then:
+          required: [theorems, axioms]
         properties:
           prover:
             enum: [lean4, coq, rocq, isabelle, agda, metamath, hol-light, other]
@@ -42,6 +49,7 @@ properties:
           repository: {$ref: "#/$defs/text"}
           commit_sha:
             type: string
+            maxLength: 40
             pattern: "^[0-9a-f]{40}$"
           theorems:
             type: array
@@ -55,12 +63,15 @@ properties:
           standard_axioms_only: {type: boolean}
           registry_id:
             type: string
+            not: {pattern: '\s'}
             pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"
           registry_url:
             type: string
+            not: {pattern: '\s'}
             pattern: "^https://\\S+$"
           ci_run:
             type: string
+            not: {pattern: '\s'}
             pattern: "^https://\\S+$"
   deviations_from_prereg:
     description: Required even when empty, so that "none" is a statement.

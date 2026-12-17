@@ -17,11 +17,11 @@ import argparse
 import hashlib
 import json
 import math
-import re
 import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from re import fullmatch
 
 import yaml
 from jsonschema import Draft202012Validator
@@ -54,11 +54,11 @@ CLASSED_DOCS = {
     "GOVERNANCE_LIMITATIONS.md": "descriptive",
     "AGENTS.md": "operational-permission",
 }
+LEAN4_STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+PALOMAR_ID_PATTERN = r"PALOMAR-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{6}"
 HUMAN_ONLY = {"merge", "amend_governance", "authorize_consequential", "resolve_objections"}
 NON_MODEL_INDEPENDENCE = {"human-affiliated", "human-external", "external-institution"}
 CONFIRMING_INDEPENDENCE = {"human-external", "external-institution"}
-LEAN4_STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
-PALOMAR_ID_RE = re.compile(r"^PALOMAR-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{6}$")
 
 
 DIGEST_EXCLUDED = ("status",)
@@ -410,7 +410,7 @@ def validate(root, base: str | None = None) -> list[Finding]:
                                        f"axiom(s) are listed: {', '.join(non_standard)}")
             reg_id = fv.get("registry_id")
             if reg_id is not None and reg_id.upper().startswith("PALOMAR-"):
-                if not PALOMAR_ID_RE.match(reg_id):
+                if not fullmatch(PALOMAR_ID_PATTERN, reg_id):
                     add("FORMAL", rel, f"registry_id {reg_id!r} does not match PALOMAR-YYYY-MM-DD-XXXXXX")
 
         status = data["status"]
