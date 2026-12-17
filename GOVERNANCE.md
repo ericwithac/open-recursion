@@ -121,6 +121,8 @@ Reviews by models, from any number of providers, never move a result beyond
 `reported`. A model can never declare a human or external independence class.
 
 The optional `reproduction.formal_verification` receipt is a declaration.
+`SCHEMA` rejects blank toolchain and repository names and blank entries
+in the theorem and axiom lists.
 When `standard_axioms_only` is true, `SCHEMA` requires at least one theorem
 name and an explicit `axioms` list. Use `[]` to declare that the theorems
 use no axioms. For Lean 4, `FORMAL` then allows only `propext`,
@@ -169,7 +171,7 @@ that plants a violation and checks that it is caught.
 | `VERIFY` | verifier is not the author of the target |
 | `IND` | a model verifier does not claim a human or external class; a verifier who is not the author does not claim `self`; two models' `same-provider` / `cross-provider-model` class matches their declared providers |
 | `CONF` | result status is supported by the verifications on file |
-| `FORMAL` | formal receipts have nonblank entries, correctly formatted Palomar IDs and consistent Lean 4 axiom declarations |
+| `FORMAL` | formal receipts have correctly formatted Palomar IDs and consistent Lean 4 axiom declarations |
 | `ARTIFACT` | entries with the same path in one result's reproduction manifest agree on the SHA-256 digest |
 | `STALE` | a verification that pins its target with `target_sha256` still matches the target, ignoring the target's status; a stale verification does not count for `CONF` |
 | `OBJ` | objection resolver is permitted and is not an interested party |

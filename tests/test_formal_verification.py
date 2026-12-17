@@ -1,7 +1,7 @@
 """Seeded-violation tests for optional formal_verification receipts on results."""
 import pytest
 
-from test_validate import add_result, codes, edit, repo  # noqa: F401
+from test_validate import add_result, codes, edit, repo, validate  # noqa: F401
 
 COMMIT = "dfb137bf1997e9b6ba1ee612df46cea4e6fb566d"
 
@@ -93,16 +93,21 @@ def test_formal_verification_rejects_non_https_registry_url(repo):
     assert "SCHEMA" in codes(repo)
 
 
-def test_formal_verification_rejects_blank_toolchain(repo):
+@pytest.mark.parametrize("field, value, path", [
+    ("toolchain", "   ", "toolchain"),
+    ("repository", "\t\n", "repository"),
+    ("theorems", ["Example.t", "\u00a0"], "theorems/1"),
+    ("axioms", ["propext", " "], "axioms/1"),
+])
+def test_receipt_rejects_blank_text_at_the_source_field(repo, field, value, path):
     add_result(repo)
-
-    def mutate(d):
-        fv = valid_fv()
-        fv["toolchain"] = "   "
-        d["reproduction"]["formal_verification"] = fv
-
-    edit(repo, "results/RES-0001.yaml", mutate)
-    assert "FORMAL" in codes(repo)
+    fv = valid_fv()
+    fv[field] = value
+    edit(repo, "results/RES-0001.yaml",
+         lambda d: d["reproduction"].update(formal_verification=fv))
+    finding, = validate(repo)
+    assert (finding.code, finding.path) == ("SCHEMA", "results/RES-0001.yaml")
+    assert finding.message.startswith(f"reproduction/formal_verification/{path}:")
 
 
 @pytest.mark.parametrize(("assurance", "theorems", "axioms", "expected"), [
@@ -113,7 +118,7 @@ def test_formal_verification_rejects_blank_toolchain(repo):
     (True, ["Example.t"], [], set()),
     (True, ["Example.t"], ["propext"], set()),
     (False, None, None, set()),
-    (True, [" "], [], {"FORMAL"}),
+    (True, [" "], [], {"SCHEMA"}),
 ])
 def test_receipt_assurance(repo, assurance, theorems, axioms, expected):
     add_result(repo)

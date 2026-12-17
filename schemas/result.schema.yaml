@@ -3,6 +3,8 @@ title: Result
 description: >
   One schema for every outcome. A negative, null or failed result needs
   exactly the fields a positive one does.
+$defs:
+  receipt_text: {type: string, pattern: '\S'}
 type: object
 additionalProperties: false
 required: [id, prereg, outcome, summary, reproduction, deviations_from_prereg, status, provenance]
@@ -45,8 +47,8 @@ properties:
         properties:
           prover:
             enum: [lean4, coq, rocq, isabelle, agda, metamath, hol-light, other]
-          toolchain: {$ref: "#/$defs/text"}
-          repository: {$ref: "#/$defs/text"}
+          toolchain: {$ref: "#/$defs/receipt_text"}
+          repository: {$ref: "#/$defs/receipt_text"}
           commit_sha:
             type: string
             maxLength: 40
@@ -55,11 +57,11 @@ properties:
             type: array
             minItems: 1
             uniqueItems: true
-            items: {$ref: "#/$defs/text"}
+            items: {$ref: "#/$defs/receipt_text"}
           axioms:
             type: array
             uniqueItems: true
-            items: {$ref: "#/$defs/text"}
+            items: {$ref: "#/$defs/receipt_text"}
           standard_axioms_only: {type: boolean}
           registry_id:
             type: string

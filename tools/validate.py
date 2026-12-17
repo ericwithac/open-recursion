@@ -21,7 +21,6 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from re import fullmatch
 
 import yaml
 from jsonschema import Draft202012Validator
@@ -392,17 +391,7 @@ def validate(root, base: str | None = None) -> list[Finding]:
 
         fv = data["reproduction"].get("formal_verification")
         if fv is not None:
-            for field in ("toolchain", "repository"):
-                if not fv[field].strip():
-                    add("FORMAL", rel, f"reproduction.formal_verification.{field} must not be blank")
-            for idx, thm in enumerate(fv.get("theorems", [])):
-                if not thm.strip():
-                    add("FORMAL", rel, f"reproduction.formal_verification.theorems[{idx}] must not be blank")
             axioms = fv.get("axioms")
-            if axioms is not None:
-                for idx, ax in enumerate(axioms):
-                    if not ax.strip():
-                        add("FORMAL", rel, f"reproduction.formal_verification.axioms[{idx}] must not be blank")
             if fv["prover"] == "lean4" and fv["standard_axioms_only"] and axioms is not None:
                 non_standard = sorted(ax for ax in axioms if ax not in LEAN4_STANDARD_AXIOMS)
                 if non_standard:
@@ -410,7 +399,8 @@ def validate(root, base: str | None = None) -> list[Finding]:
                                        f"axiom(s) are listed: {', '.join(non_standard)}")
             reg_id = fv.get("registry_id")
             if reg_id is not None and reg_id.upper().startswith("PALOMAR-"):
-                if not fullmatch(PALOMAR_ID_PATTERN, reg_id):
+                import re
+                if not re.fullmatch(PALOMAR_ID_PATTERN, reg_id):
                     add("FORMAL", rel, f"registry_id {reg_id!r} does not match PALOMAR-YYYY-MM-DD-XXXXXX")
 
         status = data["status"]
