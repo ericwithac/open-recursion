@@ -14,7 +14,9 @@ procedure cannot guarantee is in `GOVERNANCE_LIMITATIONS.md`.
 ## Records
 
 Every governed artifact is a YAML record validated against a schema in
-`schemas/`. One record per file; the file name is the record id.
+`schemas/`. Each file holds one record and takes its name from the record id.
+Each key must be unique within its YAML mapping. Both validation and
+`--digest` reject repeated keys, even when the values agree.
 
 | Directory | Record | Id | Append-only |
 | --- | --- | --- | --- |
@@ -33,6 +35,8 @@ Every governed artifact is a YAML record validated against a schema in
 
 Every record carries a `provenance` block: author, date, who requested it,
 model version where relevant, and `limitation_origin`, which may be `unknown`.
+`REF` checks the participant IDs in `author`, `requested_by` and `drafted_with`
+for all records, including `governance/authority.yaml`.
 
 ## Institutional memory
 
@@ -70,6 +74,9 @@ how independent they were.
 
 - There is no aggregate score, and the schema rejects one.
 - An entry with `n: 0` has no estimate.
+- For `n > 0`, `provenance` must list at least one source record. Each ID
+  in the list must contain a non-whitespace character.
+- A measured estimate, its uncertainty bounds and its interval level must be finite numbers.
 - A participant's own view of its reliability goes in `self_report`. It is
   testimony and is never copied into `standing`.
 - Standing is intended to inform who is asked to do what. It grants nothing.
@@ -108,6 +115,10 @@ verifier's independence class with a written justification.
 | `external-institution` | separate organisation |
 | `unknown` | not established |
 
+For standing, compare the evaluator with the participant being measured, even
+when someone else drafted that participant's record. Only a model evaluator
+can use a model provider class. Use `unknown` when independence is uncertain.
+
 A result moves through three statuses:
 
 1. `reported`: the author's claim.
@@ -115,6 +126,11 @@ A result moves through three statuses:
    the evidence.
 3. `independently-confirmed`: a reproduction by a `human-external` or
    `external-institution` verifier.
+
+The verifier's registered kind must match any human, institution or model
+class it claims. A mismatch raises `IND` and that verification cannot support
+a result's status under `CONF`. A matching kind alone cannot establish
+whether a human or institution is actually independent.
 
 Reviews by models, from any number of providers, never move a result beyond
 `reported`. A model can never declare a human or external independence class.
@@ -133,6 +149,10 @@ Anyone may file one. An objection names its type, what it targets, and which
 participants it is directed at. It is resolved only by a human who holds
 `resolve_objections`, who did not raise it, and who is not a party it is
 directed at. If no such person exists the objection stays open.
+
+When an objection is rejected, `resolution.dissent` must preserve the
+objector's dissent (Constitution, Article 7.3). `OBJ` checks for nonblank
+text. Reviewers still need to check that the text is faithful to the objection.
 
 ## Consequential research
 
@@ -158,8 +178,10 @@ that plants a violation and checks that it is caught.
 | `STAND` | standing with `n: 0` has no estimate; evaluators exist |
 | `AUTHZ` | human-only permissions are held by humans, granted by humans |
 | `VERIFY` | verifier is not the author of the target |
-| `IND` | a model verifier does not claim a human or external class |
+| `IND` | Verifiers cannot claim `self` for another author's work. Only the participant being measured can evaluate itself as `self`. Models cannot claim human or external classes. When two models name registered institutions, their `same-provider` or `cross-provider-model` label must match those providers. |
 | `CONF` | result status is supported by the verifications on file |
+| `ARTIFACT` | entries with the same path in one result's reproduction manifest agree on the SHA-256 digest |
+| `STALE` | A pin must match the target digest, which excludes top-level status. A retracted result may retain a pin matching the original content before the reason was added. Only current matches can count as pinned evidence for `CONF`. |
 | `OBJ` | objection resolver is permitted and is not an interested party |
 | `CONSQ` | consequential pre-registration has a granted authorization |
 | `RISK` | granted authorization has an independent human risk review |
@@ -170,6 +192,8 @@ that plants a violation and checks that it is caught.
 
 The validator checks structure and cross-references. It cannot check that a
 statement is true, that a summary is complete, that a declared independence
-class is accurate, or that a record's stated author wrote it. Those need
-verification records by people or systems other than the author, and the
-calibration program in `calibration/README.md`.
+class is accurate beyond the mechanical consistency checks listed under `IND`
+(which compare declared classes with declared participant records, so a false
+participant record defeats them), or that a record's stated author wrote it.
+Those need verification records by people or systems other than the author,
+and the calibration program in `calibration/README.md`.
